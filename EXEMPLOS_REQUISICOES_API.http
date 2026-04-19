@@ -1,0 +1,375 @@
+/**
+ * EXEMPLOS DE REQUISIÇÕES PARA TESTAR A NOVA FUNCIONALIDADE
+ * 
+ * Importe este arquivo no Postman ou use com curl
+ * 
+ * Pré-requisito: Token JWT válido (fazer login antes)
+ */
+
+// =====================================================================
+// 1. ENDPOINT: Atualizar Perfil Completo
+// =====================================================================
+
+POST http://localhost:8080/api/account/{usuarioId}
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "nome": "João da Silva",
+  "email": "joao.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 98765-4321",
+  "descricao": "Encanador experiente com 10 anos de atuação",
+  "dataNascimento": "1985-05-15",
+  "cep": "01001-000",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 20,
+  "tipoChavePix": "cpf",
+  "chavePix": "123.456.789-10"
+}
+
+// =====================================================================
+// 2. EXEMPLO MÍNIMO: Apenas Dados Pessoais
+// =====================================================================
+
+PUT http://localhost:8080/api/account/1
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "nome": "João Silva Atualizado",
+  "email": "joao.novo@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "",
+  "descricao": "",
+  "dataNascimento": "1985-05-15",
+  "cep": "",
+  "cidade": "",
+  "estado": "",
+  "raioAtendimento": 0,
+  "tipoChavePix": "",
+  "chavePix": ""
+}
+
+// =====================================================================
+// 3. EXEMPLO: Dados Pessoais + Área de Atendimento
+// =====================================================================
+
+PUT http://localhost:8080/api/account/1
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "nome": "Maria Silva",
+  "email": "maria.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 99999-8888",
+  "descricao": "Profissional qualificada",
+  "dataNascimento": "1990-03-20",
+  "cep": "02150-100",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 15,
+  "tipoChavePix": "email",
+  "chavePix": ""
+}
+
+// =====================================================================
+// 4. EXEMPLO: Preferências de Recebimento (PIX)
+// =====================================================================
+
+PUT http://localhost:8080/api/account/2
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "nome": "Pedro Santos",
+  "email": "pedro@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(21) 98888-7777",
+  "descricao": "Técnico em manutenção",
+  "dataNascimento": "1988-07-10",
+  "cep": "",
+  "cidade": "",
+  "estado": "",
+  "raioAtendimento": 0,
+  "tipoChavePix": "telefone",
+  "chavePix": "(21) 98888-7777"
+}
+
+// =====================================================================
+// 5. EXEMPLO: Todos os Campos Preenchidos (Máximo)
+// =====================================================================
+
+PUT http://localhost:8080/api/account/3
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "nome": "Ana Costa Silva",
+  "email": "ana.costa@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(85) 99999-1111",
+  "descricao": "Eletricista com certificação SENAI. Experiência em residencial e comercial. Disponível 24h para emergências.",
+  "dataNascimento": "1992-12-05",
+  "cep": "60115-160",
+  "cidade": "Fortaleza",
+  "estado": "CE",
+  "raioAtendimento": 25,
+  "tipoChavePix": "cpf",
+  "chavePix": "123.456.789-10"
+}
+
+// =====================================================================
+// 6. GET: Recuperar Perfil Atualizado
+// =====================================================================
+
+GET http://localhost:8080/api/account/1
+Authorization: Bearer YOUR_JWT_TOKEN
+
+RESPONSE (Exemplo):
+{
+  "id": 1,
+  "nome": "João da Silva",
+  "email": "joao.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 98765-4321",
+  "descricao": "Encanador experiente com 10 anos de atuação",
+  "saldoCarteira": 250.50,
+  "dataNascimento": "1985-05-15",
+  "cep": "01001-000",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 20,
+  "tipoChavePix": "cpf",
+  "chavePix": "123.456.789-10"
+}
+
+// =====================================================================
+// 7. VARIANTES DE CHAVE PIX
+// =====================================================================
+
+// Tipo: CPF
+{
+  "tipoChavePix": "cpf",
+  "chavePix": "123.456.789-10"
+}
+
+// Tipo: Email
+{
+  "tipoChavePix": "email",
+  "chavePix": "profissional@email.com"
+}
+
+// Tipo: Telefone
+{
+  "tipoChavePix": "telefone",
+  "chavePix": "(11) 98765-4321"
+}
+
+// Tipo: Aleatória (UUID gerada pelo banco)
+{
+  "tipoChavePix": "aleatoria",
+  "chavePix": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+// =====================================================================
+// 8. TESTES COM CURL
+// =====================================================================
+
+# Obter perfil
+curl -X GET http://localhost:8080/api/account/1 \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json"
+
+# Atualizar perfil
+curl -X PUT http://localhost:8080/api/account/1 \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nome": "João Silva",
+    "email": "joao@email.com",
+    "tipo": "PROFISSIONAL",
+    "telefone": "(11) 98765-4321",
+    "descricao": "Profissional",
+    "dataNascimento": "1985-05-15",
+    "cep": "01001-000",
+    "cidade": "São Paulo",
+    "estado": "SP",
+    "raioAtendimento": 20,
+    "tipoChavePix": "cpf",
+    "chavePix": "123.456.789-10"
+  }'
+
+// =====================================================================
+// 9. VALIDAÇÕES
+// =====================================================================
+
+// ❌ ERRO: Email já existe
+PUT http://localhost:8080/api/account/1
+{
+  "nome": "Novo Nome",
+  "email": "email-de-outro-usuario@email.com",  // Já cadastrado
+  "tipo": "PROFISSIONAL",
+  ...
+}
+// Resposta: 400 Bad Request
+// "Ja existe um usuario cadastrado com este email."
+
+// ❌ ERRO: Campos obrigatórios vazios
+PUT http://localhost:8080/api/account/1
+{
+  "nome": "",  // Obrigatório
+  "email": "",  // Obrigatório
+  "tipo": "PROFISSIONAL",
+  ...
+}
+// Resposta: 400 Bad Request
+// Validation failed
+
+// ❌ ERRO: Não autenticado
+PUT http://localhost:8080/api/account/1
+{
+  "nome": "João",
+  ...
+}
+// Resposta: 401 Unauthorized
+// "Token JWT inválido ou expirado"
+
+// ❌ ERRO: Usuário não encontrado
+PUT http://localhost:8080/api/account/99999
+{
+  "nome": "João",
+  ...
+}
+// Resposta: 404 Not Found
+// "Usuario nao encontrado."
+
+// =====================================================================
+// 10. TESTES NO BROWSER (Console do DevTools)
+// =====================================================================
+
+// Obter dados do localStorage
+const user = JSON.parse(localStorage.getItem('taskgo-user'));
+console.log(user);
+
+// Fazer uma requisição de atualização
+const updateData = {
+  nome: "João Silva",
+  email: "joao@email.com",
+  tipo: "PROFISSIONAL",
+  telefone: "(11) 98765-4321",
+  descricao: "Profissional",
+  dataNascimento: "1985-05-15",
+  cep: "01001-000",
+  cidade: "São Paulo",
+  estado: "SP",
+  raioAtendimento: 20,
+  tipoChavePix: "cpf",
+  chavePix: "123.456.789-10"
+};
+
+fetch(`http://localhost:8080/api/account/${user.id}`, {
+  method: 'PUT',
+  headers: {
+    'Authorization': `Bearer ${localStorage.getItem('taskgo-token')}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify(updateData)
+})
+.then(res => res.json())
+.then(data => {
+  console.log('Sucesso:', data);
+  // Atualizar localStorage
+  localStorage.setItem('taskgo-user', JSON.stringify(data));
+})
+.catch(err => console.error('Erro:', err));
+
+// =====================================================================
+// 11. QUERY SQL PARA VERIFICAR DADOS
+// =====================================================================
+
+-- Verificar todos os usuários com novos campos
+SELECT 
+  id, 
+  nome, 
+  email, 
+  tipo,
+  telefone,
+  descricao,
+  dataNascimento,
+  cep,
+  cidade,
+  estado,
+  raioAtendimento,
+  tipoChavePix,
+  chavePix,
+  saldoCarteira,
+  created_at
+FROM usuarios
+ORDER BY id DESC;
+
+-- Filtrar apenas profissionais com área de atendimento configurada
+SELECT 
+  id, 
+  nome, 
+  email,
+  cidade,
+  estado,
+  raioAtendimento
+FROM usuarios
+WHERE tipo = 'PROFISSIONAL' 
+  AND raioAtendimento > 0
+ORDER BY raioAtendimento DESC;
+
+-- Verificar chaves PIX configuradas
+SELECT 
+  id,
+  nome,
+  email,
+  tipoChavePix,
+  chavePix
+FROM usuarios
+WHERE chavePix IS NOT NULL
+  AND tipoChavePix IS NOT NULL;
+
+// =====================================================================
+// 12. RESPOSTAS ESPERADAS
+// =====================================================================
+
+// ✅ Sucesso: 200 OK
+{
+  "id": 1,
+  "nome": "João da Silva",
+  "email": "joao.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 98765-4321",
+  "descricao": "Encanador experiente",
+  "saldoCarteira": 100.00,
+  "dataNascimento": "1985-05-15",
+  "cep": "01001-000",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 20,
+  "tipoChavePix": "cpf",
+  "chavePix": "123.456.789-10"
+}
+
+// ✅ Sucesso: GET no endpoint de perfil
+{
+  "id": 2,
+  "nome": "Maria Silva",
+  "email": "maria@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 99999-8888",
+  "descricao": "Profissional qualificada",
+  "saldoCarteira": 50.00,
+  "dataNascimento": "1990-03-20",
+  "cep": "02150-100",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 15,
+  "tipoChavePix": "email",
+  "chavePix": "maria@email.com"
+}

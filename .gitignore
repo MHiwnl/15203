@@ -1,0 +1,10 @@
+node_modules/
+target/
+*.log
+*.out
+*.err
+
+.github/java-upgrade/**/logs/
+
+inter1234/
+ProjetoTaskGoFinalizado-main/

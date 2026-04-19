@@ -1,0 +1,412 @@
+/**
+ * GUIA RÁPIDO: Como Testar no Postman
+ * 
+ * Este guia mostra como usar o Postman para testar a nova funcionalidade
+ * de atualização dinâmica de perfil do usuário
+ */
+
+// =====================================================================
+// PASSO 1: Importar Exemplos no Postman
+// =====================================================================
+
+1. Abra o Postman (https://www.postman.com/)
+2. Clique em "Import" (canto superior esquerdo)
+3. Cole o arquivo "EXEMPLOS_REQUISICOES_API.http" ou
+   copie e cole os exemplos abaixo
+4. Clique em "Import"
+
+// =====================================================================
+// PASSO 2: Criar Collection
+// =====================================================================
+
+1. Clique em "+ New" → "Collection"
+2. Nome: "TaskGO API - Perfil Usuário"
+3. Clique em "Create"
+
+// =====================================================================
+// PASSO 3: Configurar Variáveis de Ambiente
+// =====================================================================
+
+1. Clique em "Environments" (engrenagem, canto superior direito)
+2. Clique em "+ Create New"
+3. Nome: "TaskGO Local"
+
+ADICIONE ESTAS VARIÁVEIS:
+┌─────────────────┬──────────────────────────────────────┐
+│ Variable        │ Value                                │
+├─────────────────┼──────────────────────────────────────┤
+│ base_url        │ http://localhost:8080                │
+│ user_id         │ 1                                    │
+│ token           │ seu_jwt_token_aqui                   │
+└─────────────────┴──────────────────────────────────────┘
+
+4. Clique em "Save"
+
+// =====================================================================
+// PASSO 4: Adicionar Primeiro Request
+// =====================================================================
+
+1. Volta para a Collection
+2. Clique em "..." → "Add Request"
+3. Nome: "01 - Login (Obter Token)"
+4. Método: POST
+5. URL: {{base_url}}/api/auth/login
+
+BODY (raw JSON):
+{
+  "email": "seu_email@email.com",
+  "senha": "sua_senha"
+}
+
+6. Clique em "Send"
+7. Copie o token da resposta e atualize a variável {{token}}
+
+// =====================================================================
+// PASSO 5: Adicionar Segundo Request
+// =====================================================================
+
+1. Clique em "+" → "Add Request"
+2. Nome: "02 - Get Perfil Atual"
+3. Método: GET
+4. URL: {{base_url}}/api/account/{{user_id}}
+
+HEADERS:
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+5. Clique em "Send"
+6. Verifique os dados atuais do usuário
+
+// =====================================================================
+// PASSO 6: Adicionar Third Request (Dados Pessoais)
+// =====================================================================
+
+1. Clique em "+" → "Add Request"
+2. Nome: "03 - Atualizar Dados Pessoais"
+3. Método: PUT
+4. URL: {{base_url}}/api/account/{{user_id}}
+
+HEADERS:
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+BODY (raw JSON):
+{
+  "nome": "João da Silva Atualizado",
+  "email": "joao.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 98765-4321",
+  "descricao": "Encanador com 10 anos de experiência",
+  "dataNascimento": "1985-05-15",
+  "cep": "",
+  "cidade": "",
+  "estado": "",
+  "raioAtendimento": 0,
+  "tipoChavePix": "",
+  "chavePix": ""
+}
+
+5. Clique em "Send"
+6. Deve retornar 200 OK com os dados atualizados
+
+// =====================================================================
+// PASSO 7: Adicionar Fourth Request (Área de Atendimento)
+// =====================================================================
+
+1. Clique em "+" → "Add Request"
+2. Nome: "04 - Atualizar Área de Atendimento"
+3. Método: PUT
+4. URL: {{base_url}}/api/account/{{user_id}}
+
+HEADERS:
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+BODY (raw JSON):
+{
+  "nome": "João da Silva",
+  "email": "joao.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 98765-4321",
+  "descricao": "Encanador com 10 anos de experiência",
+  "dataNascimento": "1985-05-15",
+  "cep": "01001-000",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 20,
+  "tipoChavePix": "",
+  "chavePix": ""
+}
+
+5. Clique em "Send"
+6. Verifique se os dados foram salvos
+
+// =====================================================================
+// PASSO 8: Adicionar Fifth Request (Preferências PIX)
+// =====================================================================
+
+1. Clique em "+" → "Add Request"
+2. Nome: "05 - Atualizar Preferências de Recebimento"
+3. Método: PUT
+4. URL: {{base_url}}/api/account/{{user_id}}
+
+HEADERS:
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+BODY (raw JSON):
+{
+  "nome": "João da Silva",
+  "email": "joao.silva@email.com",
+  "tipo": "PROFISSIONAL",
+  "telefone": "(11) 98765-4321",
+  "descricao": "Encanador com 10 anos de experiência",
+  "dataNascimento": "1985-05-15",
+  "cep": "01001-000",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "raioAtendimento": 20,
+  "tipoChavePix": "cpf",
+  "chavePix": "123.456.789-10"
+}
+
+5. Clique em "Send"
+6. Confirme o sucesso
+
+// =====================================================================
+// PASSO 9: Adicionar Sixth Request (Verificar Tudo)
+// =====================================================================
+
+1. Clique em "+" → "Add Request"
+2. Nome: "06 - Get Perfil Final (Verificação)"
+3. Método: GET
+4. URL: {{base_url}}/api/account/{{user_id}}
+
+HEADERS:
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+5. Clique em "Send"
+6. Deve retornar todos os dados atualizados
+
+// =====================================================================
+// DICAS IMPORTANTES DO POSTMAN
+// =====================================================================
+
+✅ PRÉ-REQUEST SCRIPT (executar antes de enviar):
+   - Útil para validações automáticas
+   - No request, clique em "Pre-request Script"
+   - Exemplo:
+     console.log("Token:", pm.variables.get("token"));
+
+✅ TESTES (tests executados após resposta):
+   - No request, clique em "Tests"
+   - Exemplo:
+     pm.test("Status code is 200", function () {
+       pm.response.to.have.status(200);
+     });
+     
+     pm.test("Response contains nome field", function () {
+       var jsonData = pm.response.json();
+       pm.expect(jsonData).to.have.property('nome');
+     });
+
+✅ VARIÁVEIS:
+   - {{base_url}} - Base URL do servidor
+   - {{user_id}} - ID do usuário
+   - {{token}} - JWT Token
+   
+   Clique em "Environment" (engrenagem) para editar
+
+✅ IMPORTAR/EXPORTAR COLLECTION:
+   - Clique em "..." → "Export Collection"
+   - Compartilhe com outros desenvolvedores
+
+// =====================================================================
+// FLUXO COMPLETO DE TESTE
+// =====================================================================
+
+1. Execute: 01 - Login (Obter Token)
+   ↓ Copie o token retornado
+   ↓ Atualize {{token}} nas variáveis de ambiente
+
+2. Execute: 02 - Get Perfil Atual
+   ↓ Verifique os dados atuais
+
+3. Execute: 03 - Atualizar Dados Pessoais
+   ↓ Modifique Nome, Email, Data de Nascimento
+   ↓ Verifique a resposta
+
+4. Execute: 04 - Atualizar Área de Atendimento
+   ↓ Modifique CEP, Cidade, Raio de Atendimento
+   ↓ Verifique a resposta
+
+5. Execute: 05 - Atualizar Preferências de Recebimento
+   ↓ Modifique Tipo de PIX e Chave PIX
+   ↓ Verifique a resposta
+
+6. Execute: 06 - Get Perfil Final (Verificação)
+   ↓ Confirme que TODOS os dados foram salvos corretamente
+
+// =====================================================================
+// ERRO COMUM: Bearer Token
+// =====================================================================
+
+❌ ERRADO:
+Authorization: YOUR_JWT_TOKEN
+
+✅ CORRETO:
+Authorization: Bearer YOUR_JWT_TOKEN
+              ^^^^^^ não esqueça da palavra "Bearer"
+
+// =====================================================================
+// ERRO COMUM: Content-Type
+// =====================================================================
+
+Para requisições com body JSON, adicione sempre:
+Content-Type: application/json
+
+// =====================================================================
+// TESTE DE VALIDAÇÃO
+// =====================================================================
+
+Teste este payload para verificar validações:
+
+{
+  "nome": "",  // ❌ Obrigatório
+  "email": "",  // ❌ Obrigatório
+  "tipo": "PROFISSIONAL",
+  "telefone": "",
+  "descricao": "",
+  "dataNascimento": "",
+  "cep": "",
+  "cidade": "",
+  "estado": "",
+  "raioAtendimento": 0,
+  "tipoChavePix": "",
+  "chavePix": ""
+}
+
+Resultado esperado: 400 Bad Request
+
+// =====================================================================
+// TESTE DE EMAIL DUPLICADO
+// =====================================================================
+
+Se tentar atualizar com email já existente:
+
+{
+  "nome": "Novo Nome",
+  "email": "email-que-ja-existe@email.com",
+  ...
+}
+
+Resultado esperado: 400 Bad Request
+Mensagem: "Ja existe um usuario cadastrado com este email."
+
+// =====================================================================
+// EXPORTAR RESULTADOS
+// =====================================================================
+
+1. Execute uma requisição
+2. No resultado, clique em "..." (menu)
+3. Clique em "Copy Response Body"
+4. Cole em um arquivo .json para documentação
+
+// =====================================================================
+// AUTOMATIZAR TESTES COM NEWMAN
+// =====================================================================
+
+Newman permite rodar testes em linha de comando:
+
+# Instalar Newman (Node.js necessário)
+npm install -g newman
+
+# Exportar Collection do Postman
+# (clique em Collection → ... → Export)
+
+# Executar testes
+newman run sua_collection.json -e seu_environment.json
+
+# Gerar relatório HTML
+newman run sua_collection.json -e seu_environment.json \
+  -r html --reporter-html-export resultado.html
+
+// =====================================================================
+// INTEGRAÇÃO COM GITHUB ACTIONS (CI/CD)
+// =====================================================================
+
+# .github/workflows/api-tests.yml
+
+name: API Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-node@v2
+      - run: npm install -g newman
+      - run: newman run ./postman-collection.json
+
+// =====================================================================
+// REFERÊNCIAS ÚTEIS
+// =====================================================================
+
+📚 Documentação Postman:
+   https://learning.postman.com/docs/getting-started/overview/
+
+📚 Variáveis Postman:
+   https://learning.postman.com/docs/sending-requests/variables/
+
+📚 Testes em Postman:
+   https://learning.postman.com/docs/writing-scripts/test-scripts/
+
+📚 Newman (CLI):
+   https://github.com/postmanlabs/newman
+
+📚 API REST Best Practices:
+   https://restfulapi.net/
+
+// =====================================================================
+// PRÓXIMOS PASSOS
+// =====================================================================
+
+✅ Testar cada endpoint individualmente
+✅ Validar respostas de erro
+✅ Verificar persistência no banco de dados
+✅ Testar no frontend (painel profissional)
+✅ Criar testes automatizados com Newman
+✅ Documentar casos de uso
+
+// =====================================================================
+// SUPORTE
+// =====================================================================
+
+Se encontrar problemas:
+
+1. Verifique se o servidor está rodando:
+   http://localhost:8080
+
+2. Confirme que o token JWT está válido:
+   - Token não expirou?
+   - Token foi copiado corretamente?
+
+3. Verifique os headers:
+   - Authorization: Bearer {token}
+   - Content-Type: application/json
+
+4. Consulte os logs do servidor:
+   - Terminal onde o Spring Boot está rodando
+   - Arquivo: target/logs/spring.log
+
+5. Inspecione a resposta de erro:
+   - Postman mostra detalhes do erro em "Response"
+
+// =====================================================================
+// FIM DO GUIA
+// =====================================================================
+
+Última atualização: 19/04/2026
+Desenvolvedor: GitHub Copilot
